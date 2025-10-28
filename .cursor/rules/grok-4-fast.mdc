@@ -1,0 +1,19 @@
+---
+alwaysApply: true
+---
+
+# Grok-4-Fast Model Context Settings
+
+model: x-ai/grok-4-fast
+
+description: |
+  Use the Grok 4 Fast model from xAI, optimized for high performance and large context operations.
+  This model supports a total context window of up to **2,000,000 tokens** and allows up to **30,000 output tokens**.
+
+rules:
+
+- name: grok-4-fast-token-limits
+    applyTo: all
+    config:
+      max_input_tokens: 2000000
+      max_output_tokens: 30000

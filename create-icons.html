@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icon Generator for Grokipedia Extension</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #667eea;
+      margin-bottom: 20px;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px 5px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .preview {
+      display: flex;
+      gap: 20px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+    .icon-preview {
+      text-align: center;
+    }
+    .icon-preview canvas {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .instructions {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .instructions ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 Grokipedia Extension Icon Generator</h1>
+    
+    <p>Click the button below to generate and download all three required icon sizes for the Chrome extension.</p>
+    
+    <button onclick="generateAllIcons()">Generate & Download Icons</button>
+    
+    <div class="preview" id="preview"></div>
+    
+    <div class="instructions">
+      <h3>Instructions:</h3>
+      <ol>
+        <li>Click "Generate & Download Icons" button above</li>
+        <li>Three PNG files will be downloaded automatically</li>
+        <li>Move all three files to the <code>icons/</code> folder in your extension directory</li>
+        <li>Reload the extension in Chrome (chrome://extensions/)</li>
+        <li>The icons should now appear correctly!</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    function createIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Create gradient background
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+
+      // Fill background
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Add robot emoji
+      const fontSize = Math.floor(size * 0.6);
+      ctx.font = `bold ${fontSize}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🤖', size / 2, size / 2);
+
+      return canvas;
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function generateAllIcons() {
+      const sizes = [
+        { size: 16, name: 'icon16.png' },
+        { size: 48, name: 'icon48.png' },
+        { size: 128, name: 'icon128.png' }
+      ];
+
+      const preview = document.getElementById('preview');
+      preview.innerHTML = '';
+
+      sizes.forEach(({ size, name }, index) => {
+        const canvas = createIcon(size);
+        
+        // Add to preview
+        const previewDiv = document.createElement('div');
+        previewDiv.className = 'icon-preview';
+        
+        const previewCanvas = canvas.cloneNode(true);
+        previewCanvas.style.width = '128px';
+        previewCanvas.style.height = '128px';
+        
+        const label = document.createElement('div');
+        label.textContent = `${name} (${size}x${size})`;
+        
+        previewDiv.appendChild(previewCanvas);
+        previewDiv.appendChild(label);
+        preview.appendChild(previewDiv);
+
+        // Download with slight delay to avoid browser blocking
+        setTimeout(() => {
+          downloadCanvas(canvas, name);
+        }, index * 500);
+      });
+
+      alert('Icons are being generated and downloaded! Check your Downloads folder.');
+    }
+  </script>
+</body>
+</html>
+
